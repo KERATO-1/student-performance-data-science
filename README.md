@@ -41,3 +41,9 @@ I used LangChain with the Gemini API to review my analysis. To use this feature,
 ## Final Report
 
 The final report can be downloaded as a PDF from the Export PDF section of my Streamlit application.
+
+## Using the AI Feature
+
+My project uses LangChain with the Gemini API. To test the AI feature, create a free-tier API key at https://aistudio.google.com/api-keys and enter it in the Streamlit sidebar.
+
+The rest of my project works without an API key. I also saved my AI interactions in report/ai_decisions.json so the results can be reviewed without running the AI again.
