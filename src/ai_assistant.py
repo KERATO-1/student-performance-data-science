@@ -1,6 +1,8 @@
 """Only actual LangChain API calls produce AI decision records."""
 from __future__ import annotations
 
+from time import sleep
+
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -45,7 +47,18 @@ def get_ai_response(api_key: str, stage: str, facts: str, model_name: str = "gem
     llm = ChatGoogleGenerativeAI(
         model=model_name,
         api_key=api_key,
-        max_retries=1,
+        max_retries=0,
     )
     chain = prompt | llm | StrOutputParser()
-    return human_prompt, chain.invoke({"input_text": human_prompt})
+
+    # Google's Gemini API sometimes responds with 503 when its servers are busy.
+    # Retry only that temporary error. Do not retry invalid models or API keys.
+    for attempt in range(3):
+        try:
+            return human_prompt, chain.invoke({"input_text": human_prompt})
+        except Exception as exc:
+            message = str(exc)
+            is_busy = "503" in message or "UNAVAILABLE" in message.upper()
+            if not is_busy or attempt == 2:
+                raise
+            sleep([5, 10][attempt])
